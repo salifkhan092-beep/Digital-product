@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Vault — Ebooks &amp; Blueprints, Unlocked Instantly</title>
+<meta name="description" content="Ebooks, templates and AI prompt packs — locked until you pay. Scan, pay by UPI, unlock instantly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     TOKENS — edit colors/fonts here to reskin the whole page
+     "Digital Vault" theme: dark chambers, brass fittings,
+     blueprint-adjacent product = things worth unlocking.
+     ============================================================ */
+  :root{
+    --bg-1:#0F1020;          /* deepest chamber — hero / how-it-works / footer */
+    --bg-2:#171933;          /* second chamber — products / faq */
+    --panel:#20223F;         /* card / panel surface */
+    --panel-raised:#272A4C;  /* hover / lifted surface */
+    --text:#F2EEDD;          /* primary text — warm parchment */
+    --text-soft:#A6A9C9;     /* secondary text — muted slate-lavender */
+    --brass:#D2A63E;         /* primary accent — vault fittings */
+    --brass-bright:#F1C765;  /* hover / highlight */
+    --crimson:#C6432B;       /* stamp / alert accent — used sparingly */
+    --whatsapp:#2FA774;      /* WhatsApp CTA — kept recognizable */
+    --line:rgba(242,238,221,0.14);
+    --overlay-bg:rgba(6,7,16,0.72);
+
+    --font-display:'Unbounded', 'Segoe UI', sans-serif;
+    --font-mono:'JetBrains Mono', 'Courier New', monospace;
+    --font-body:'Manrope', -apple-system, sans-serif;
+
+    --radius:16px;
+    --shadow:0 25px 60px -20px rgba(0,0,0,0.65);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg-1);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  body.no-scroll{ overflow:hidden; }
+  img,svg{ display:block; max-width:100%; }
+  a{ color:inherit; }
+  h1,h2,h3{ font-family:var(--font-display); margin:0 0 .45em; font-weight:700; line-height:1.15; color:var(--text); }
+  p{ margin:0 0 1em; color:var(--text-soft); }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+  }
+  .container{ max-width:1080px; margin:0 auto; padding:0 24px; }
+  :focus-visible{ outline:3px solid var(--brass-bright); outline-offset:2px; }
+
+  /* ============================================================
+     BUTTONS
+     ============================================================ */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5em;
+    font-family:var(--font-body); font-weight:700; font-size:.95rem;
+    padding:.8em 1.5em; border-radius:999px; border:2px solid transparent;
+    cursor:pointer; text-decoration:none; transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn--primary{ background:var(--brass); color:#191A2E; }
+  .btn--primary:hover{ background:var(--brass-bright); box-shadow:0 10px 24px -8px rgba(210,166,62,0.5); }
+  .btn--ghost{ background:transparent; border-color:var(--line); color:var(--text); }
+  .btn--ghost:hover{ background:var(--panel-raised); border-color:var(--brass); }
+  .btn--buy{ background:var(--brass); color:#191A2E; padding:.62em 1.3em; font-size:.86rem; }
+  .btn--buy:hover{ background:var(--brass-bright); }
+  .btn--whatsapp{ background:var(--whatsapp); color:#fff; width:100%; }
+  .btn--whatsapp:hover{ background:#268F63; }
+  .btn--block{ width:100%; }
+
+  /* ============================================================
+     NAV
+     ============================================================ */
+  .site-header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(15,16,32,0.85); backdrop-filter:blur(8px);
+    border-bottom:1px solid transparent;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .site-header.is-scrolled{ border-color:var(--line); box-shadow:0 8px 24px -12px rgba(0,0,0,0.5); }
+  .nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px; }
+  .nav__brand{ font-family:var(--font-display); font-weight:700; font-size:1.1rem; text-decoration:none; color:var(--text); display:flex; align-items:center; gap:.5em; letter-spacing:.01em; }
+  .nav__brand::before{ content:"🔐"; font-size:1rem; }
+  .nav__links{ display:flex; gap:28px; list-style:none; margin:0; padding:0; }
+  .nav__links a{ text-decoration:none; font-weight:600; font-size:.88rem; color:var(--text-soft); }
+  .nav__links a:hover{ color:var(--brass); }
+  .nav__links{ display:none; }
+  @media(min-width:760px){ .nav__links{ display:flex; } }
+
+  /* ============================================================
+     RIVET STRIP — recurring bolted-seam motif between chambers
+     ============================================================ */
+  .rivet-strip{
+    height:26px; display:flex; align-items:center; justify-content:center;
+    background:var(--bg-1);
+    position:relative;
+  }
+  .rivet-strip::before{
+    content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--line);
+  }
+  .rivet-strip__dots{ display:flex; gap:26px; background:var(--bg-1); padding:0 14px; position:relative; z-index:1; }
+  .rivet-strip__dots span{ width:6px; height:6px; border-radius:50%; background:var(--brass); opacity:.55; }
+  .rivet-strip--to-bg2::after{ content:""; }
+  .rivet-strip--bg1-bg2{ background:linear-gradient(to bottom, var(--bg-1) 50%, var(--bg-2) 50%); }
+  .rivet-strip--bg1-bg2 .rivet-strip__dots{ background:transparent; }
+  .rivet-strip--bg2-bg1{ background:linear-gradient(to bottom, var(--bg-2) 50%, var(--bg-1) 50%); }
+  .rivet-strip--bg2-bg1 .rivet-strip__dots{ background:transparent; }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero{ padding:72px 0 12px; text-align:center; position:relative; overflow:hidden; }
+  .hero__dial{
+    position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+    width:min(520px, 120vw); opacity:.16; z-index:0; pointer-events:none;
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .hero__dial{ animation:dial-drift 40s linear infinite; }
+  }
+  @keyframes dial-drift{ from{ transform:translateX(-50%) rotate(0deg); } to{ transform:translateX(-50%) rotate(360deg); } }
+
+  .hero__content{ position:relative; z-index:1; }
+  .vault-ticket{
+    max-width:340px; margin:0 auto 30px; padding:14px 20px;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow);
+    font-family:var(--font-mono); font-size:.76rem; color:var(--text-soft);
+  }
+  .vault-ticket strong{ display:block; color:var(--brass-bright); font-size:.92rem; letter-spacing:.06em; margin-bottom:6px; }
+  .vault-ticket hr{ border:none; border-top:1px dashed var(--line); margin:9px 0; }
+
+  .hero h1{
+    font-size:clamp(2rem, 4.6vw, 3.3rem); letter-spacing:-.01em; max-width:760px; margin:0 auto .35em;
+  }
+  .hero h1 em{ font-style:normal; color:var(--brass-bright); }
+  .hero .lede{ max-width:520px; margin:0 auto 30px; font-size:1.05rem; }
+  .hero__ctas{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:22px; }
+  .hero__trust{ font-family:var(--font-mono); font-size:.74rem; color:var(--text-soft); margin-bottom:36px; }
+
+  /* ============================================================
+     PRODUCTS
+     ============================================================ */
+  .products{ background:var(--bg-2); padding:60px 0 76px; }
+  .section-head{ text-align:center; max-width:600px; margin:0 auto 36px; }
+  .section-head h2{ font-size:clamp(1.6rem,3vw,2.2rem); }
+
+  .tabs{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:40px; }
+  .tab{
+    font-family:var(--font-mono); font-size:.78rem; letter-spacing:.03em;
+    padding:.6em 1.2em; border-radius:999px; border:1.5px solid var(--line);
+    background:transparent; color:var(--text-soft); cursor:pointer; transition:all .15s ease;
+  }
+  .tab.is-active{ background:var(--brass); border-color:var(--brass); color:#191A2E; }
+  .tab:hover:not(.is-active){ border-color:var(--brass); color:var(--brass-bright); }
+
+  .product-grid{
+    display:grid; gap:22px;
+    grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
+  }
+  .product-card{
+    position:relative; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:24px 20px 20px; display:flex; flex-direction:column;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .product-card::before, .product-card::after{
+    content:""; position:absolute; width:14px; height:14px; border:2px solid var(--brass); opacity:0;
+    transition:opacity .18s ease;
+  }
+  .product-card::before{ top:8px; left:8px; border-right:none; border-bottom:none; }
+  .product-card::after{ bottom:8px; right:8px; border-left:none; border-top:none; }
+  .product-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); border-color:var(--line); background:var(--panel-raised); }
+  .product-card:hover::before, .product-card:hover::after{ opacity:1; }
+  .product-card__badge{
+    position:absolute; top:16px; right:16px; font-family:var(--font-mono); font-size:.66rem;
+    letter-spacing:.06em; background:var(--bg-1); color:var(--brass-bright); border:1px solid var(--brass);
+    padding:.25em .6em; border-radius:999px;
+  }
+  .product-card__eyebrow{ font-family:var(--font-mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--brass); margin-bottom:.5em; }
+  .product-card__title{ font-size:1.12rem; margin-bottom:.35em; padding-right:56px; font-family:var(--font-display); font-weight:600; }
+  .product-card__desc{ font-size:.9rem; flex:1; margin-bottom:1.2em; }
+  .product-card__footer{ display:flex; align-items:center; justify-content:space-between; border-top:1px dashed var(--line); padding-top:14px; }
+  .product-card__price{ font-family:var(--font-mono); font-weight:700; font-size:1.15rem; color:var(--brass-bright); }
+
+  /* ============================================================
+     HOW IT WORKS
+     ============================================================ */
+  .how{ padding:68px 0; background:var(--bg-1); }
+  .how__steps{ display:grid; gap:30px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); max-width:900px; margin:0 auto; }
+  .how__step{ text-align:left; padding:22px 20px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); }
+  .how__num{ font-family:var(--font-mono); font-size:.78rem; color:var(--brass-bright); font-weight:700; letter-spacing:.06em; }
+  .how__step h3{ font-size:1.1rem; margin:.4em 0 .35em; }
+  .how__step p{ font-size:.92rem; margin-bottom:0; }
+
+  /* ============================================================
+     FAQ
+     ============================================================ */
+  .faq{ background:var(--bg-2); padding:60px 0 68px; }
+  .faq__list{ max-width:640px; margin:0 auto; }
+  .faq details{ border-bottom:1px solid var(--line); padding:18px 0; }
+  .faq summary{ cursor:pointer; font-weight:700; list-style:none; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-display); font-size:.98rem; }
+  .faq summary::-webkit-details-marker{ display:none; }
+  .faq summary::after{ content:'+'; font-family:var(--font-mono); font-size:1.2rem; color:var(--brass); margin-left:12px; }
+  .faq details[open] summary::after{ content:'–'; }
+  .faq p{ margin-top:12px; font-size:.92rem; }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .site-footer{ padding:44px 24px 36px; text-align:center; background:var(--bg-1); }
+  .site-footer p{ font-size:.85rem; }
+  .site-footer a{ color:var(--brass-bright); text-decoration:underline; }
+
+  /* ============================================================
+     PAYMENT SLIP MODAL — the signature element ("unlock panel")
+     ============================================================ */
+  .modal-overlay{
+    position:fixed; inset:0; background:var(--overlay-bg);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:100;
+  }
+  .modal-overlay.is-open{ opacity:1; pointer-events:auto; }
+
+  .pay-slip{
+    position:relative; background:var(--panel); border:1px solid var(--brass); border-radius:var(--radius);
+    box-shadow:0 40px 80px -20px rgba(0,0,0,0.7);
+    max-width:560px; width:100%; max-height:90vh; overflow:auto;
+    display:flex; padding:8px;
+    transform:translateY(10px) scale(.98); transition:transform .18s ease;
+  }
+  .modal-overlay.is-open .pay-slip{ transform:translateY(0) scale(1); }
+
+  .pay-slip__panel{ padding:26px 22px; }
+  .pay-slip__left{ flex:1.1; min-width:0; }
+  .pay-slip__right{ flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; justify-content:flex-start; }
+
+  .pay-slip__divider{ position:relative; width:0; border-left:2px dashed var(--line); align-self:stretch; margin:14px 0; }
+  .pay-slip__notch{ position:absolute; left:50%; width:22px; height:22px; background:var(--overlay-bg); border-radius:50%; transform:translate(-50%,-50%); }
+  .pay-slip__notch--top{ top:0; }
+  .pay-slip__notch--bottom{ bottom:0; }
+
+  .pay-slip__type{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; background:var(--bg-1); color:var(--brass-bright); border:1px solid var(--brass); padding:.22em .6em; border-radius:999px; display:inline-block; margin-bottom:10px; }
+  .pay-slip__title{ font-size:1.3rem; margin-bottom:.25em; font-family:var(--font-display); }
+  .pay-slip__desc{ font-size:.88rem; margin-bottom:16px; }
+  .pay-slip__price-row{ font-family:var(--font-mono); font-size:.75rem; color:var(--text-soft); display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--line); padding-top:12px; margin-top:auto; }
+  .pay-slip__price{ font-size:1.6rem; font-weight:700; color:var(--brass-bright); font-family:var(--font-mono); }
+
+  .pay-slip__qr{ width:176px; height:176px; background:#fff; border:2px solid var(--brass); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; padding:8px; }
+  .pay-slip__qr img, .pay-slip__qr canvas{ width:100%; height:100%; }
+  .pay-slip__scan-label{ font-family:var(--font-mono); font-size:.72rem; color:var(--text-soft); margin-bottom:14px; }
+  .pay-slip__actions{ width:100%; display:flex; flex-direction:column; gap:10px; }
+  .qr-fallback{ font-size:.8rem; word-break:break-word; color:var(--text-soft); }
+
+  /* -- payment slip additions: product image, UPI id + copy button, strike-through price -- */
+  .pay-slip__image{ width:60px; height:60px; border-radius:8px; object-fit:cover; margin-bottom:10px; border:1px solid var(--brass); }
+  .pay-slip__upi-row{
+    display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
+    font-family:var(--font-mono); font-size:.78rem; color:var(--text-soft); margin-bottom:14px;
+  }
+  .pay-slip__upi-id{ color:var(--brass-bright); font-weight:600; }
+  .pay-slip__copy-btn{
+    font-family:var(--font-mono); font-size:.68rem; padding:.32em .7em; border-radius:999px;
+    border:1.5px solid var(--brass); background:transparent; color:var(--brass-bright); cursor:pointer;
+    transition:all .15s ease;
+  }
+  .pay-slip__copy-btn:hover{ background:var(--brass); color:#191A2E; }
+  .pay-slip__copy-btn.is-copied{ background:var(--whatsapp); border-color:var(--whatsapp); color:#fff; }
+  .pay-slip__original-price{ text-decoration:line-through; color:var(--text-soft); font-size:.82rem; margin-right:6px; }
+  .product-card__price-original{ text-decoration:line-through; color:var(--text-soft); font-size:.78rem; margin-right:5px; }
+
+  .pay-slip__close{
+    position:absolute; top:10px; right:10px; width:32px; height:32px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer;
+    font-size:1rem; line-height:1; display:flex; align-items:center; justify-content:center; z-index:2;
+  }
+  .pay-slip__close:hover{ background:var(--brass); color:#191A2E; border-color:var(--brass); }
+
+  @media(max-width:600px){
+    .pay-slip{ flex-direction:column; }
+    .pay-slip__divider{ width:auto; height:0; border-left:none; border-top:2px dashed var(--line); align-self:auto; margin:0; }
+    .pay-slip__notch--top{ top:50%; left:0; }
+    .pay-slip__notch--bottom{ bottom:auto; top:50%; left:auto; right:0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <nav class="nav container">
+    <a href="#top" class="nav__brand" id="brandName">Digital Vault</a>
+    <ul class="nav__links">
+      <li><a href="#products">Shop</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero container">
+    <svg class="hero__dial" viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="138" fill="none" stroke="var(--brass)" stroke-opacity="0.5" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="122" fill="none" stroke="var(--brass)" stroke-opacity="0.7" stroke-width="3" stroke-dasharray="2 12"/>
+      <circle cx="150" cy="150" r="96" fill="none" stroke="var(--brass)" stroke-opacity="0.35" stroke-width="1"/>
+      <circle cx="150" cy="150" r="60" fill="var(--panel)" stroke="var(--brass)" stroke-width="2"/>
+      <circle cx="150" cy="138" r="12" fill="var(--brass)"/>
+      <path d="M142 148 L158 148 L152 172 L148 172 Z" fill="var(--brass)"/>
+      <text x="150" y="30" text-anchor="middle" fill="var(--brass)" font-family="monospace" font-size="14">00</text>
+      <text x="270" y="156" text-anchor="middle" fill="var(--brass)" font-family="monospace" font-size="14">25</text>
+      <text x="150" y="282" text-anchor="middle" fill="var(--brass)" font-family="monospace" font-size="14">50</text>
+      <text x="30" y="156" text-anchor="middle" fill="var(--brass)" font-family="monospace" font-size="14">75</text>
+    </svg>
+    <div class="hero__content">
+      <div class="vault-ticket">
+        <strong id="receiptStoreName">**** DIGITAL VAULT ****</strong>
+        digital goods · instant unlock
+        <hr>
+        qty 1 &nbsp;·&nbsp; pay by UPI &nbsp;·&nbsp; no signup
+      </div>
+      <h1>Everything here is locked. <em>One UPI scan unlocks it.</em></h1>
+      <p class="lede">Short, useful ebooks. Templates you can start using today. AI prompt packs that actually save you time. Scan, pay, unlocked.</p>
+      <div class="hero__ctas">
+        <a href="#products" class="btn btn--primary">Browse the vault</a>
+        <a href="#how-it-works" class="btn btn--ghost">How it works</a>
+      </div>
+      <p class="hero__trust">₹69–₹249 · pay by GPay / PhonePe / Paytm / any UPI app</p>
+    </div>
+  </section>
+
+  <div class="rivet-strip rivet-strip--bg1-bg2" aria-hidden="true"><div class="rivet-strip__dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+
+  <!-- ============ PRODUCTS ============ -->
+  <section class="products" id="products">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The vault</p>
+        <h2>Pick what you want to unlock</h2>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Filter products">
+        <button class="tab is-active" data-filter="all" aria-pressed="true">All</button>
+        <button class="tab" data-filter="ebook" aria-pressed="false">Ebooks</button>
+        <button class="tab" data-filter="template" aria-pressed="false">Templates</button>
+        <button class="tab" data-filter="prompt" aria-pressed="false">AI Prompt Packs</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"><!-- rendered by JS --></div>
+    </div>
+  </section>
+
+  <div class="rivet-strip rivet-strip--bg2-bg1" aria-hidden="true"><div class="rivet-strip__dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="how" id="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The process</p>
+        <h2>Three steps, no account needed</h2>
+      </div>
+      <div class="how__steps">
+        <div class="how__step">
+          <span class="how__num">01 — Pick</span>
+          <h3>Choose a product</h3>
+          <p>Browse ebooks, templates, or prompt packs and tap "Unlock now" on the one you want.</p>
+        </div>
+        <div class="how__step">
+          <span class="how__num">02 — Pay</span>
+          <h3>Scan &amp; pay by UPI</h3>
+          <p>Scan the QR with any UPI app — the amount is pre-filled, so there's nothing to type.</p>
+        </div>
+        <div class="how__step">
+          <span class="how__num">03 — Receive</span>
+          <h3>Send proof, get your file</h3>
+          <p>Tap "I've paid," share your payment screenshot on WhatsApp, and get your download link right away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Before you unlock</p>
+        <h2>Good to know</h2>
+      </div>
+      <div class="faq__list">
+        <details>
+          <summary>How do I actually get my file?</summary>
+          <p>After you pay, tap "I've paid" in the payment window and send your screenshot on WhatsApp. Files are sent by reply, usually within a few hours.</p>
+        </details>
+        <details>
+          <summary>What if I don't receive it?</summary>
+          <p>Message on WhatsApp or email with your payment screenshot and the product name — it'll be sorted out quickly.</p>
+        </details>
+        <details>
+          <summary>Can I get a refund?</summary>
+          <p>Yes — if you got the wrong file, a broken/corrupted file, or something that doesn't match the description, <a href="#" id="refundWaLink">message on WhatsApp</a> within 3 days for a full refund. Since these are digital files, refunds aren't offered for a simple change of mind once the correct file has been delivered.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="contact">
+  <p>Questions before you unlock?<br>WhatsApp Payments: <strong>7887203653</strong> &amp; <strong>6393388296</strong><br><a id="waFooterLink" href="#">Message on WhatsApp</a> or <a id="emailFooterLink" href="#">email</a>.</p>
+  <p>Call: <a id="phoneLink" href="#">+91 00000 00000</a></p>
+  <p style="opacity:.6">© <span id="year"></span> <span class="footer-brand">Digital Vault</span></p>
+</footer>
+
+<!-- ============ PAYMENT SLIP MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="slipTitle">
+  <div class="pay-slip">
+    <button class="pay-slip__close" id="slipClose" aria-label="Close">✕</button>
+
+    <div class="pay-slip__panel pay-slip__left">
+      <span class="pay-slip__type" id="slipType">PDF</span>
+      <p class="eyebrow" id="slipCategory">Ebook</p>
+      <h3 class="pay-slip__title" id="slipTitle">Product title</h3>
+      <p class="pay-slip__desc" id="slipDesc">Product description.</p>
+      <div class="pay-slip__price-row">
+        <span>TOTAL DUE</span>
+        <span>
+          <span class="pay-slip__original-price" id="slipOriginalPrice"></span>
+          <span class="pay-slip__price" id="slipPrice">₹0</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="pay-slip__divider">
+      <span class="pay-slip__notch pay-slip__notch--top"></span>
+      <span class="pay-slip__notch pay-slip__notch--bottom"></span>
+    </div>
+
+    <div class="pay-slip__panel pay-slip__right">
+      <img class="pay-slip__image" id="slipImage" src="" alt="" aria-hidden="true">
+      <div class="pay-slip__qr" id="qrContainer"></div>
+      <p class="pay-slip__scan-label">Scan with GPay, PhonePe, Paytm — any UPI app</p>
+      <div class="pay-slip__upi-row">
+        <span>UPI ID:</span>
+        <span class="pay-slip__upi-id" id="slipUpiId">6393388296@ybl</span>
+        <button type="button" class="pay-slip__copy-btn" id="slipCopyUpi">Copy</button>
+      </div>
+      <div class="pay-slip__actions">
+        <a class="btn btn--ghost btn--block" id="slipPayLink" href="#">Open in UPI app (mobile)</a>
+        <a class="btn btn--whatsapp" id="slipWaLink" href="#" target="_blank" rel="noopener">I've paid — send proof on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="window.__qrLibFailed=true"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     CONFIG — edit everything here. This is the only section
+     you need to touch to make the page yours.
+     ============================================================ */
+  const CONFIG = {
+    storeName: "Digital Vault",
+    upiId: "6393388296@ybl",          // <-- your real UPI ID
+    payeeName: "Digital Vault",       // <-- business name shown inside the buyer's UPI app & QR
+    whatsappNumber: "917887203653",  // <-- used for all WhatsApp message links (change to 91XXXXXXXXXX)
+    phoneNumber: "916393388296",     // <-- shown as a tappable "Call" number
+    contactEmail: "hello@example.com",
+
+    // Each product: id, name/title, image, description, price, originalPrice (optional).
+    // originalPrice is optional — set it to show a struck-through "was" price, or remove/leave
+    // it out to hide the discount display entirely. "image" accepts any image URL; a plain
+    // placeholder SVG is used below so the page works out of the box with no image files.
+    products: [
+      { id:"eb-04", category:"ebook", type:"PDF",
+        title:"How I Made My First ₹10,000 As A Teenager",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23D2A63E'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='48' fill='%230F1020' text-anchor='middle' dy='.35em'%3E10K%3C/text%3E%3C/svg%3E",
+        description:"A 21-chapter, zero-investment blueprint for building your first digital product business.",
+        price:149, originalPrice:249 },
+      { id:"eb-05", category:"ebook", type:"PDF",
+        title:"Chanakya: The Kingmaker",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23C6432B'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='52' fill='%23F2EEDD' text-anchor='middle' dy='.35em'%3EC%3C/text%3E%3C/svg%3E",
+        description:"The teacher who trained a boy from nothing into an emperor, and brought down a kingdom to do it — a short biography of India's original strategist.",
+        price:69, originalPrice:null },
+      { id:"eb-07", category:"ebook", type:"PDF",
+        title:"Chanakya: Rajao Ka Nirmata (Hinglish Edition)",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23272A4C'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='44' fill='%23F2EEDD' text-anchor='middle' dy='.35em'%3EHI%3C/text%3E%3C/svg%3E",
+        description:"Chanakya's story in Hinglish — a Taxila teacher's vow to bring down a proud king, and how he shaped a shepherd boy into the emperor who did it.",
+        price:69, originalPrice:null },
+      { id:"eb-06", category:"ebook", type:"PDF",
+        title:"How I Made My First ₹10,000 As A Teenager (English Edition)",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23F1C765'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='48' fill='%230F1020' text-anchor='middle' dy='.35em'%3EEN%3C/text%3E%3C/svg%3E",
+        description:"The complete beginner blueprint to build your first digital product business — step by step, without spending a single rupee. 21 chapters.",
+        price:149, originalPrice:249 },
+      { id:"eb-08", category:"ebook", type:"PDF",
+        title:"The Body-Building Blueprint",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23A6A9C9'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='48' fill='%230F1020' text-anchor='middle' dy='.35em'%3EBB%3C/text%3E%3C/svg%3E",
+        description:"A science-based, 12-chapter guide to building muscle and losing fat — covering training programs, nutrition, recovery, and mindset, plus a 30-day quick-start plan.",
+        price:149, originalPrice:null },
+      { id:"eb-09", category:"ebook", type:"PDF",
+        title:"Body Banane Ka Blueprint (Hinglish Edition)",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%2320223F'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='44' fill='%23D2A63E' text-anchor='middle' dy='.35em'%3EBB%3C/text%3E%3C/svg%3E",
+        description:"The same science-based, 12-chapter muscle-building and fat-loss guide — training, nutrition, recovery, and mindset — now in Hinglish, with a 30-day quick-start plan.",
+        price:149, originalPrice:null },
+      { id:"pp-01", category:"prompt", type:"DOCX",
+        title:"20 Powerful ChatGPT Prompts for Writing High-Quality eBooks",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%2320223F'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='40' fill='%23D2A63E' text-anchor='middle' dy='.35em'%3E20%3C/text%3E%3C/svg%3E",
+        description:"20 ready-to-copy ChatGPT prompts covering every part of writing an ebook — topic research, titles, chapters, covers, and marketing — plus pro tips for each.",
+        price:129, originalPrice:null },
+      { id:"pp-02", category:"prompt", type:"DOCX",
+        title:"30 ChatGPT Prompts for Instagram & YouTube Growth",
+        image:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%232E6FF2'/%3E%3Ctext x='50%25' y='50%25' font-family='Georgia,serif' font-size='40' fill='%23F2EEDD' text-anchor='middle' dy='.35em'%3E30%3C/text%3E%3C/svg%3E",
+        description:"30 prompts for content ideas, viral hooks, captions, Reels/Shorts scripts, YouTube SEO, and growth strategy — plus bonus hook formulas, CTAs, and a content calendar.",
+        price:129, originalPrice:null }
+    ]
+  };
+
+  const CATEGORY_LABELS = { ebook:"Ebook", template:"Template", prompt:"AI Prompt Pack" };
+
+  /* ============================================================
+     Inject store name in the couple of spots that reference it
+     ============================================================ */
+  document.getElementById("brandName").textContent = CONFIG.storeName;
+  document.getElementById("receiptStoreName").textContent = "**** " + CONFIG.storeName.toUpperCase() + " ****";
+  document.querySelectorAll(".footer-brand").forEach(el => el.textContent = CONFIG.storeName);
+  document.getElementById("year").textContent = new Date().getFullYear();
+  document.title = CONFIG.storeName + " — Ebooks, Templates & AI Prompt Packs";
+
+  const waHref = (msg) => "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(msg);
+  document.getElementById("waFooterLink").href = waHref("Hi! I have a question about a product on " + CONFIG.storeName + ".");
+  document.getElementById("emailFooterLink").href = "mailto:" + CONFIG.contactEmail;
+  document.getElementById("refundWaLink").href = waHref("Hi! I'd like to request a refund for a product I bought from " + CONFIG.storeName + ". Here's what happened: ");
+
+  function formatPhoneDisplay(fullNumber){
+    const cc = fullNumber.slice(0,2);
+    const rest = fullNumber.slice(2);
+    return "+" + cc + " " + rest.slice(0,5) + " " + rest.slice(5);
+  }
+  const phoneLink = document.getElementById("phoneLink");
+  phoneLink.href = "tel:+" + CONFIG.phoneNumber;
+  phoneLink.textContent = formatPhoneDisplay(CONFIG.phoneNumber);
+
+  /* ============================================================
+     Render product cards
+     ============================================================ */
+  const grid = document.getElementById("productGrid");
+
+  function renderProducts(){
+    grid.innerHTML = CONFIG.products.map(p => `
+      <article class="product-card" data-category="${p.category}">
+        <span class="product-card__badge">${p.type}</span>
+        <p class="product-card__eyebrow">${CATEGORY_LABELS[p.category]}</p>
+        <h3 class="product-card__title">${p.title}</h3>
+        <p class="product-card__desc">${p.description}</p>
+        <div class="product-card__footer">
+          <span class="product-card__price">₹${p.price}</span>
+          <button class="btn btn--buy" data-id="${p.id}">Unlock now</button>
+        </div>
+      </article>
+    `).join("");
+
+    grid.querySelectorAll(".btn--buy").forEach(btn=>{
+      btn.addEventListener("click", () => openSlip(btn.dataset.id));
+    });
+  }
+  renderProducts();
+
+  /* ============================================================
+     Tab filtering
+     ============================================================ */
+  const tabs = document.querySelectorAll(".tab");
+  tabs.forEach(tab=>{
+    tab.addEventListener("click", ()=>{
+      tabs.forEach(t=>{ t.classList.remove("is-active"); t.setAttribute("aria-pressed","false"); });
+      tab.classList.add("is-active"); tab.setAttribute("aria-pressed","true");
+      const filter = tab.dataset.filter;
+      grid.querySelectorAll(".product-card").forEach(card=>{
+        card.style.display = (filter === "all" || card.dataset.category === filter) ? "" : "none";
+      });
+    });
+  });
+
+  /* ============================================================
+     Payment slip modal
+     ============================================================ */
+  const overlay     = document.getElementById("modalOverlay");
+  const closeBtn    = document.getElementById("slipClose");
+  const qrBox       = document.getElementById("qrContainer");
+  const elType      = document.getElementById("slipType");
+  const elCat       = document.getElementById("slipCategory");
+  const elTitle     = document.getElementById("slipTitle");
+  const elDesc      = document.getElementById("slipDesc");
+  const elPrice     = document.getElementById("slipPrice");
+  const elOrigPrice = document.getElementById("slipOriginalPrice");
+  const elImage     = document.getElementById("slipImage");
+  const elUpiId     = document.getElementById("slipUpiId");
+  const copyUpiBtn  = document.getElementById("slipCopyUpi");
+  const payLink     = document.getElementById("slipPayLink");
+  const waLink      = document.getElementById("slipWaLink");
+  let lastFocused = null;
+
+  // Static bits that don't change per-product — set once.
+  elUpiId.textContent = CONFIG.upiId;
+
+  function buildUpiUri(product){
+    const tn = (CONFIG.storeName + " - " + product.title).slice(0,50);
+    const parts = {
+      pa: CONFIG.upiId,
+      pn: CONFIG.payeeName,
+      am: product.price.toFixed(2),
+      cu: "INR",
+      tn: tn
+    };
+    return "upi://pay?" + Object.entries(parts).map(([k,v]) => k + "=" + encodeURIComponent(v)).join("&");
+  }
+
+  function openSlip(productId){
+    const product = CONFIG.products.find(p => p.id === productId);
+    if(!product) return;
+    lastFocused = document.activeElement;
+
+    elType.textContent  = product.type;
+    elCat.textContent   = CATEGORY_LABELS[product.category];
+    elTitle.textContent = product.title;
+    elDesc.textContent  = product.description;
+    elPrice.textContent = "₹" + product.price;
+
+    // Struck-through original price, only if the product defines one.
+    elOrigPrice.textContent = product.originalPrice ? "₹" + product.originalPrice : "";
+    elOrigPrice.style.display = product.originalPrice ? "" : "none";
+
+    // Product image, if provided.
+    if(product.image){
+      elImage.src = product.image;
+      elImage.alt = product.title;
+      elImage.style.display = "";
+    } else {
+      elImage.style.display = "none";
+    }
+
+    const uri = buildUpiUri(product);
+    qrBox.innerHTML = "";
+    if(window.QRCode && !window.__qrLibFailed){
+      new QRCode(qrBox, { text: uri, width:176, height:176, colorDark:"#0F1020", colorLight:"#ffffff" });
+    } else {
+      qrBox.innerHTML = '<p class="qr-fallback">QR unavailable right now — <a href="'+uri+'">tap to pay</a>, or pay manually to <strong>'+CONFIG.upiId+'</strong>.</p>';
+    }
+
+    payLink.href = uri;
+
+    // "I've paid" WhatsApp message — pre-filled, ready for the customer to attach a screenshot to.
+    const waMessage =
+      "Hello! I have paid for " + product.title + ".\n" +
+      "Amount: ₹" + product.price + "\n" +
+      "Transaction ID: \n" +
+      "I have attached my payment screenshot.";
+    waLink.href = waHref(waMessage);
+
+    overlay.classList.add("is-open");
+    document.body.classList.add("no-scroll");
+    closeBtn.focus();
+  }
+
+  function closeSlip(){
+    overlay.classList.remove("is-open");
+    document.body.classList.remove("no-scroll");
+    if(lastFocused) lastFocused.focus();
+  }
+
+  // Copy UPI ID to clipboard, with an old-textarea fallback for browsers/contexts
+  // where navigator.clipboard isn't available.
+  copyUpiBtn.addEventListener("click", () => {
+    const showCopied = () => {
+      copyUpiBtn.textContent = "Copied!";
+      copyUpiBtn.classList.add("is-copied");
+      setTimeout(() => {
+        copyUpiBtn.textContent = "Copy";
+        copyUpiBtn.classList.remove("is-copied");
+      }, 1500);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(CONFIG.upiId).then(showCopied).catch(() => {
+        fallbackCopy(CONFIG.upiId, showCopied);
+      });
+    } else {
+      fallbackCopy(CONFIG.upiId, showCopied);
+    }
+  });
+
+  function fallbackCopy(text, onDone){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){ /* clipboard unsupported — ignore */ }
+    document.body.removeChild(ta);
+    onDone();
+  }
+
+  closeBtn.addEventListener("click", closeSlip);
+  overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeSlip(); });
+  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && overlay.classList.contains("is-open")) closeSlip(); });
+
+  /* ============================================================
+     Sticky header shadow on scroll
+     ============================================================ */
+  const header = document.getElementById("siteHeader");
+  window.addEventListener("scroll", ()=>{
+    header.classList.toggle("is-scrolled", window.scrollY > 8);
+  }, { passive:true });
+
+})();
+</script>
+</body>
+</html>
